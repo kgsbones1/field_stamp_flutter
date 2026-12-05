@@ -14,17 +14,7 @@
         script: |
           set -e
           flutter build ios --release --no-codesign --config-only || true
-          xcodebuild \
-            -workspace ios/Runner.xcworkspace \
-            -scheme Runner \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build/ios/derived \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos -derivedDataPath build/ios/derived CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
           APP_SOURCE="build/ios/derived/Build/Products/Release-iphoneos/Runner.app"
           test -f "$APP_SOURCE/Info.plist"
           rm -rf build/ios/ipa/Payload
