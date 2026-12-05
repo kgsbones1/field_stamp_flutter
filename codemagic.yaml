@@ -1,0 +1,21 @@
+﻿workflows:
+  ios-unsigned:
+    name: FieldStamp iOS Unsigned
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build unsigned iOS app
+        script: flutter build ios --release --no-codesign
+      - name: Package IPA
+        script: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r FieldStamp.ipa Payload
+    artifacts:
+      - build/ios/ipa/FieldStamp.ipa
