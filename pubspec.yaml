@@ -19,6 +19,7 @@ dependencies:
   gal: ^3.0.1
   shared_preferences: ^2.5.6
   share_plus: ^13.3.1
+  intl: ^0.19.0
 
 dev_dependencies:
   flutter_test:
