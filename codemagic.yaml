@@ -11,11 +11,21 @@
       - name: Get Flutter packages
         script: flutter pub get
       - name: Build unsigned iOS app
-        script: flutter build ios --release --no-codesign
-      - name: Package IPA
         script: |
+          flutter build ios --release --no-codesign
+          mkdir -p build/ios/ipa
+          rm -rf build/ios/ipa/Payload
           mkdir -p build/ios/ipa/Payload
           cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
           cd build/ios/ipa && zip -r FieldStamp.ipa Payload
     artifacts:
       - build/ios/ipa/FieldStamp.ipa
+```[cite: 16]
+
+### Next Steps
+1. Save this to `C:\dev\field_stamp_flutter\codemagic.yaml` (**Ctrl + S**).
+2. In PowerShell at `PS C:\dev\field_stamp_flutter>`, push the update:
+   ```powershell
+   git add codemagic.yaml
+   git commit -m "Build unsigned Runner.app and package FieldStamp.ipa"
+   git push
