@@ -12,14 +12,20 @@
         script: flutter pub get
       - name: Build unsigned iOS app
         script: |
+          set -e
           flutter build ios --release --no-codesign
-          APP_PATH=$(find build/ios -name "Runner.app" -type d | head -n 1)
-          echo "Found Runner.app at: $APP_PATH"
-          test -n "$APP_PATH"
+          APP_SOURCE="build/ios/iphoneos/Runner.app"
+          if [ ! -f "$APP_SOURCE/Info.plist" ]; then
+            APP_SOURCE="$(find build/ios -name "Info.plist" -path "*Runner.app/Info.plist" | head -n 1 | xargs dirname)"
+          fi
+          echo "Using app bundle: $APP_SOURCE"
+          test -n "$APP_SOURCE"
+          test -f "$APP_SOURCE/Info.plist"
+
           rm -rf build/ios/ipa
           mkdir -p build/ios/ipa/Payload
-          cp -R "$APP_PATH" build/ios/ipa/Payload/
+          ditto "$APP_SOURCE" "build/ios/ipa/Payload/Runner.app"
           test -f "build/ios/ipa/Payload/Runner.app/Info.plist"
-          cd build/ios/ipa && zip -ry FieldStamp.ipa Payload
+          (cd build/ios/ipa && zip -r -y FieldStamp.ipa Payload)
     artifacts:
       - build/ios/ipa/FieldStamp.ipa
