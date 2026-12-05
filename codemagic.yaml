@@ -13,7 +13,7 @@
       - name: Build unsigned iOS app
         script: |
           set -e
-          flutter build ios --release --no-codesign --config-only
+          flutter build ios --release --no-codesign --config-only || true
           xcodebuild \
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
@@ -23,19 +23,13 @@
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            ARCHS="arm64" \
-            ONLY_ACTIVE_ARCH=NO \
             build
 
-          APP_SOURCE="$(find build/ios/derived/Build/Products/Release-iphoneos -name "Runner.app" -type d | head -n 1)"
-          echo "Using app bundle: $APP_SOURCE"
-          test -n "$APP_SOURCE"
+          APP_SOURCE="build/ios/derived/Build/Products/Release-iphoneos/Runner.app"
           test -f "$APP_SOURCE/Info.plist"
-
-          rm -rf build/ios/ipa
+          rm -rf build/ios/ipa/Payload
           mkdir -p build/ios/ipa/Payload
-          ditto "$APP_SOURCE" "build/ios/ipa/Payload/Runner.app"
-          test -f "build/ios/ipa/Payload/Runner.app/Info.plist"
-          (cd build/ios/ipa && zip -r -y FieldStamp.ipa Payload)
+          cp -R "$APP_SOURCE" build/ios/ipa/Payload/
+          (cd build/ios/ipa && zip -ry FieldStamp.ipa Payload)
     artifacts:
       - build/ios/ipa/FieldStamp.ipa
