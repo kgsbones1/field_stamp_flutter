@@ -13,10 +13,13 @@
       - name: Build unsigned iOS app
         script: |
           flutter build ios --release --no-codesign
-          mkdir -p build/ios/ipa
-          rm -rf build/ios/ipa/Payload
+          APP_PATH=$(find build/ios -name "Runner.app" -type d | head -n 1)
+          echo "Found Runner.app at: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf build/ios/ipa
           mkdir -p build/ios/ipa/Payload
-          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
-          cd build/ios/ipa && zip -r FieldStamp.ipa Payload
+          cp -R "$APP_PATH" build/ios/ipa/Payload/
+          test -f "build/ios/ipa/Payload/Runner.app/Info.plist"
+          cd build/ios/ipa && zip -ry FieldStamp.ipa Payload
     artifacts:
       - build/ios/ipa/FieldStamp.ipa
