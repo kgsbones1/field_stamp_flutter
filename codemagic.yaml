@@ -13,11 +13,21 @@
       - name: Build unsigned iOS app
         script: |
           set -e
-          flutter build ios --release --no-codesign
-          APP_SOURCE="build/ios/iphoneos/Runner.app"
-          if [ ! -f "$APP_SOURCE/Info.plist" ]; then
-            APP_SOURCE="$(find build/ios -name "Info.plist" -path "*Runner.app/Info.plist" | head -n 1 | xargs dirname)"
-          fi
+          flutter build ios --release --no-codesign --config-only
+          xcodebuild \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/ios/derived \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ARCHS="arm64" \
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+          APP_SOURCE="$(find build/ios/derived/Build/Products/Release-iphoneos -name "Runner.app" -type d | head -n 1)"
           echo "Using app bundle: $APP_SOURCE"
           test -n "$APP_SOURCE"
           test -f "$APP_SOURCE/Info.plist"
